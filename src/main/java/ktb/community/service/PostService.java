@@ -96,7 +96,7 @@ public class PostService {
     public UpdatePostResponse updatePost(Long userId, Long postId, UpdatePostRequest req) {
 
         // postId로 게시글 조회 없으면 -> POST_NOT_FOUND
-        Post post = postRepository.findById(postId)
+        Post post = postRepository.findByIdForUpdate(postId)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
 
         // 수정 권한 판별하기 post의 userId와 클라이언트의 userId 비교 -> 예외: FORBIDDEN
@@ -113,7 +113,7 @@ public class PostService {
     @Transactional
     public void deletePost(Long userId, Long postId) {
 
-        Post post = postRepository.findById(postId)
+        Post post = postRepository.findByIdForUpdate(postId)
                 .orElseThrow(() -> new CustomException(ErrorCode.POST_NOT_FOUND));
 
         // 삭제 권한 판별하기 post의 userId와 클라이언트의 userId 비교 -> 예외: FORBIDDEN

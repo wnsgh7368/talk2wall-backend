@@ -28,15 +28,16 @@ public class LikeService {
     @Transactional
     public void createLike(Long userId, Long postId) {
 
+        Post post = postRepository.findByIdForUpdate(postId).orElseThrow(
+                () -> new CustomException(ErrorCode.POST_NOT_FOUND));
+
         // 이미 좋아요를 눌렀는지 확인
         LikeId likeId = new LikeId(postId, userId);
         if (likeRepository.existsById(likeId)) {
             throw new CustomException(ErrorCode.LIKE_ALREADY_REGISTERED);
         }
 
-        // post와 user의 유효성 검증
-        Post post = postRepository.findById(postId).orElseThrow(
-                () -> new CustomException(ErrorCode.POST_NOT_FOUND));
+        // user의 유효성 검증
         User user = userRepository.findById(userId).orElseThrow(
                 () -> new CustomException(ErrorCode.USER_NOT_FOUND));
 
@@ -60,7 +61,7 @@ public class LikeService {
     public void deleteLike(Long userId, Long postId) {
 
         // 해당 id의 게시물이 있는지 먼저 체크
-        Post post = postRepository.findById(postId).orElseThrow(
+        Post post = postRepository.findByIdForUpdate(postId).orElseThrow(
                 () -> new CustomException(ErrorCode.POST_NOT_FOUND));
 
         // 좋아요가 이미 없는지 확인

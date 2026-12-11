@@ -32,10 +32,8 @@ public class CommentService {
 
         User user = userRepository.findById(userId).orElseThrow(
                 () -> new CustomException(ErrorCode.USER_NOT_FOUND));
-        Post post = postRepository.findById(postId).orElseThrow(
+        Post post = postRepository.findByIdForUpdate(postId).orElseThrow(
                 () -> new CustomException(ErrorCode.POST_NOT_FOUND));
-
-        post.increaseCommentCount();
 
         Comment comment = Comment.builder()
                 .user(user)
@@ -44,6 +42,7 @@ public class CommentService {
                 .build();
 
         Comment saved = commentRepository.save(comment);
+        post.increaseCommentCount();
 
         return CreateCommentResponse.of(post, saved);
     }
@@ -82,16 +81,20 @@ public class CommentService {
     @Transactional
     public void deleteComment(Long userId, Long postId, Long commentId) {
 
-        User user = userRepository.findById(userId).orElseThrow(
+        userRepository.findById(userId).orElseThrow(
                 () -> new CustomException(ErrorCode.USER_NOT_FOUND));
-        Post post = postRepository.findById(postId).orElseThrow(
+        Post post = postRepository.findByIdForUpdate(postId).orElseThrow(
                 () -> new CustomException(ErrorCode.POST_NOT_FOUND));
         Comment comment = commentRepository.findById(commentId).orElseThrow(
                 () -> new CustomException(ErrorCode.COMMENT_NOT_FOUND));
+        if (!comment.getPost().getId().equals(postId)) {
+            throw new CustomException(ErrorCode.COMMENT_NOT_FOUND);
+        }
 
-        if (comment.getUser().getId() != userId) {
+        if (!comment.getUser().getId().equals(userId)) {
             throw new CustomException(ErrorCode.FORBIDDEN);
         }
         commentRepository.delete(comment);
+        post.decreaseCommentCount();
     }
 }
